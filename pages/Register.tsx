@@ -10,12 +10,13 @@ const Register: React.FC = () => {
     cpf: '',
     password: '',
     confirmPassword: '',
-    role: 'Agente', // Default
+    role: 'member', // Default role is always member until promoted by admin
   });
   
   const { register } = useAuth();
   const navigate = useNavigate();
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [error, setError] = useState('');
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -23,15 +24,24 @@ const Register: React.FC = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setError('');
+
     if (formData.password !== formData.confirmPassword) {
-        alert("As senhas não coincidem");
+        setError("As senhas não coincidem");
         return;
     }
     
     setIsSubmitting(true);
-    await register(formData);
-    setIsSubmitting(false);
-    navigate('/dashboard');
+    try {
+        await register(formData);
+        alert("Cadastro realizado com sucesso! Aguarde a aprovação da diretoria para acessar todos os recursos.");
+        navigate('/login');
+    } catch (err: any) {
+        console.error(err);
+        setError(err.message || "Erro ao realizar cadastro.");
+    } finally {
+        setIsSubmitting(false);
+    }
   };
 
   return (
@@ -85,42 +95,21 @@ const Register: React.FC = () => {
               </div>
             </div>
             
-            <div className="grid grid-cols-2 gap-4">
-                <div>
-                    <label htmlFor="cpf" className="block text-sm font-medium text-gray-700">
-                        CPF
-                    </label>
-                    <div className="mt-1">
-                        <input
-                        id="cpf"
-                        name="cpf"
-                        type="text"
-                        required
-                        placeholder="000.000.000-00"
-                        value={formData.cpf}
-                        onChange={handleChange}
-                        className="appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-pf-blue focus:border-pf-blue sm:text-sm"
-                        />
-                    </div>
-                </div>
-                <div>
-                    <label htmlFor="role" className="block text-sm font-medium text-gray-700">
-                        Cargo
-                    </label>
-                    <div className="mt-1">
-                        <select
-                        id="role"
-                        name="role"
-                        value={formData.role}
-                        onChange={handleChange}
-                        className="block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-pf-blue focus:border-pf-blue sm:text-sm"
-                        >
-                            <option>Agente</option>
-                            <option>Escrivão</option>
-                            <option>Papiloscopista</option>
-                            <option>Administrativo</option>
-                        </select>
-                    </div>
+            <div>
+                <label htmlFor="cpf" className="block text-sm font-medium text-gray-700">
+                    CPF
+                </label>
+                <div className="mt-1">
+                    <input
+                    id="cpf"
+                    name="cpf"
+                    type="text"
+                    required
+                    placeholder="000.000.000-00"
+                    value={formData.cpf}
+                    onChange={handleChange}
+                    className="appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-pf-blue focus:border-pf-blue sm:text-sm"
+                    />
                 </div>
             </div>
 
@@ -158,17 +147,19 @@ const Register: React.FC = () => {
               </div>
             </div>
 
+            {error && <div className="text-red-500 text-sm text-center bg-red-50 p-2 rounded">{error}</div>}
+
             <div>
               <button
                 type="submit"
                 disabled={isSubmitting}
                 className="w-full flex justify-center py-3 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-pf-gold hover:bg-yellow-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-pf-gold transition-colors"
               >
-                {isSubmitting ? 'Enviando...' : 'Enviar Solicitação de Filiação'}
+                {isSubmitting ? 'Processando...' : 'Enviar Solicitação de Filiação'}
               </button>
             </div>
             <p className="text-xs text-gray-500 text-center">
-                Ao clicar em enviar, você concorda com o estatuto da associação.
+                Seu cadastro será analisado pela administração.
             </p>
           </form>
         </div>

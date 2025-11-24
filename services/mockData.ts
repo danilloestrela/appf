@@ -1,4 +1,4 @@
-import { NewsItem, LegalProcess, User } from '../types';
+import { NewsItem, LegalProcess, User, Benefit, TransparencyDoc } from '../types';
 
 export const MOCK_NEWS: NewsItem[] = [
   {
@@ -79,3 +79,108 @@ export const MOCK_USER: User = {
   registrationDate: '2020-05-10',
   avatarUrl: 'https://picsum.photos/200/200?random=user'
 };
+
+export const MOCK_USERS = {
+  admin: {
+    id: 'admin-1',
+    name: 'Administrador APPF',
+    email: 'admin@appf.pb.br',
+    role: 'admin' as const,
+    cpf: '000.000.000-00',
+    status: 'active' as const,
+    registrationDate: '2015-01-01',
+    avatarUrl: 'https://ui-avatars.com/api/?name=Admin&background=1e3a8a&color=fff'
+  },
+  judiciary: {
+    id: 'jur-1',
+    name: 'Diretor Jurídico',
+    email: 'juridico@appf.pb.br',
+    role: 'judiciary' as const,
+    cpf: '111.111.111-11',
+    status: 'active' as const,
+    registrationDate: '2018-05-20',
+    avatarUrl: 'https://ui-avatars.com/api/?name=Juridico&background=d97706&color=fff'
+  },
+  member: {
+    id: 'mem-1',
+    name: 'Agente Silva',
+    email: 'silva@pf.gov.br',
+    role: 'member' as const,
+    cpf: '222.222.222-22',
+    status: 'active' as const,
+    registrationDate: '2020-03-10',
+    avatarUrl: 'https://ui-avatars.com/api/?name=Silva&background=random'
+  }
+};
+
+export const MOCK_BENEFITS: Benefit[] = [
+  {
+    id: '1',
+    name: 'Rede SmartFit',
+    category: 'Saúde',
+    discount: 'Isenção de Matrícula + 15% OFF',
+    description: 'Válido para o plano Black em todas as unidades da Paraíba.',
+    location: 'Nacional',
+    imageUrl: 'https://picsum.photos/400/300?random=101',
+    link: '#'
+  },
+  {
+    id: '2',
+    name: 'Colégio Geo',
+    category: 'Educação',
+    discount: '20% na mensalidade',
+    description: 'Desconto para dependentes diretos (filhos) do ensino fundamental ao médio.',
+    location: 'João Pessoa / PB',
+    imageUrl: 'https://picsum.photos/400/300?random=102',
+    link: '#'
+  },
+  {
+    id: '3',
+    name: 'Drogasil',
+    category: 'Saúde',
+    discount: 'Até 45% em genéricos',
+    description: 'Apresente o CPF cadastrado na associação no momento da compra.',
+    location: 'Nacional',
+    imageUrl: 'https://picsum.photos/400/300?random=103',
+    link: '#'
+  },
+  {
+    id: '4',
+    name: 'Restaurante Nau',
+    category: 'Gastronomia',
+    discount: '10% no total da conta',
+    description: 'Válido de segunda a quinta no jantar. Não cumulativo com outras promoções.',
+    location: 'João Pessoa / PB',
+    imageUrl: 'https://picsum.photos/400/300?random=104',
+    link: '#'
+  },
+  {
+    id: '5',
+    name: 'CNA Inglês e Espanhol',
+    category: 'Educação',
+    discount: '30% no curso completo',
+    description: 'Válido para novas matrículas nas unidades de Manaíra e Bancários.',
+    location: 'João Pessoa / PB',
+    imageUrl: 'https://picsum.photos/400/300?random=105',
+    link: '#'
+  },
+  {
+    id: '6',
+    name: 'Cinema Cinépolis',
+    category: 'Lazer',
+    discount: '50% no ingresso (Meia)',
+    description: 'Associados APPF pagam meia entrada em qualquer sessão mediante apresentação da carteira digital.',
+    location: 'Manaíra Shopping',
+    imageUrl: 'https://picsum.photos/400/300?random=106',
+    link: '#'
+  }
+];
+
+export const MOCK_DOCS: TransparencyDoc[] = [
+  { id: '1', title: 'Estatuto Social da APPF-PB', type: 'Estatuto', date: '2020-01-15', size: '2.5 MB', isPublic: true },
+  { id: '2', title: 'Regimento Interno do Clube de Benefícios', type: 'Administrativo', date: '2021-03-10', size: '1.2 MB', isPublic: true },
+  { id: '3', title: 'Balancete Financeiro - 2024 (1º Semestre)', type: 'Financeiro', date: '2024-07-15', size: '3.8 MB', isPublic: false },
+  { id: '4', title: 'Prestação de Contas Anual 2023', type: 'Financeiro', date: '2024-01-20', size: '5.1 MB', isPublic: false },
+  { id: '5', title: 'Ata da Assembleia Geral Ordinária 05/2024', type: 'Atas', date: '2024-05-12', size: '1.5 MB', isPublic: false },
+  { id: '6', title: 'Ata da Reunião da Diretoria 08/2024', type: 'Atas', date: '2024-08-05', size: '0.8 MB', isPublic: false },
+];

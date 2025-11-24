@@ -1,10 +1,48 @@
-import React from 'react';
+
+import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Scale, Users, FileText, ChevronRight } from 'lucide-react';
 import { MOCK_NEWS } from '../services/mockData';
+import { supabase } from '../services/supabase';
+import { NewsItem } from '../types';
 
 const Home: React.FC = () => {
-  const recentNews = MOCK_NEWS.slice(0, 3);
+  const [recentNews, setRecentNews] = useState<NewsItem[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchRecentNews = async () => {
+      try {
+        const { data, error } = await supabase
+          .from('news')
+          .select('*')
+          .order('date', { ascending: false })
+          .limit(3);
+
+        if (data && data.length > 0) {
+          const mappedNews: NewsItem[] = data.map((item: any) => ({
+            id: item.id,
+            title: item.title,
+            summary: item.summary,
+            content: item.content,
+            date: item.date,
+            imageUrl: item.image_url,
+            category: item.category
+          }));
+          setRecentNews(mappedNews);
+        } else {
+          setRecentNews(MOCK_NEWS.slice(0, 3));
+        }
+      } catch (err) {
+        console.error("Error fetching news:", err);
+        setRecentNews(MOCK_NEWS.slice(0, 3));
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchRecentNews();
+  }, []);
 
   return (
     <div className="flex flex-col w-full">
@@ -90,32 +128,36 @@ const Home: React.FC = () => {
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {recentNews.map((news) => (
-              <div key={news.id} className="bg-white rounded-xl shadow-sm overflow-hidden hover:shadow-lg transition-all duration-300 group">
-                <div className="relative h-48 overflow-hidden">
-                  <img 
-                    src={news.imageUrl} 
-                    alt={news.title} 
-                    className="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-500"
-                  />
-                  <div className="absolute top-4 left-4 bg-pf-blue text-white text-xs font-bold px-3 py-1 rounded-full">
-                    {news.category}
-                  </div>
+          {loading ? (
+             <div className="text-center py-10 text-gray-500">Carregando notícias...</div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+                {recentNews.map((news) => (
+                <div key={news.id} className="bg-white rounded-xl shadow-sm overflow-hidden hover:shadow-lg transition-all duration-300 group">
+                    <div className="relative h-48 overflow-hidden">
+                    <img 
+                        src={news.imageUrl} 
+                        alt={news.title} 
+                        className="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-500"
+                    />
+                    <div className="absolute top-4 left-4 bg-pf-blue text-white text-xs font-bold px-3 py-1 rounded-full">
+                        {news.category}
+                    </div>
+                    </div>
+                    <div className="p-6">
+                    <span className="text-gray-400 text-xs font-medium mb-2 block">{new Date(news.date).toLocaleDateString()}</span>
+                    <h3 className="text-xl font-bold text-pf-dark mb-3 leading-snug group-hover:text-pf-blue transition-colors">
+                        {news.title}
+                    </h3>
+                    <p className="text-gray-600 text-sm line-clamp-3 mb-4">
+                        {news.summary}
+                    </p>
+                    <Link to={`/noticias/${news.id}`} className="text-pf-gold font-semibold text-sm hover:underline">Ler mais</Link>
+                    </div>
                 </div>
-                <div className="p-6">
-                  <span className="text-gray-400 text-xs font-medium mb-2 block">{new Date(news.date).toLocaleDateString()}</span>
-                  <h3 className="text-xl font-bold text-pf-dark mb-3 leading-snug group-hover:text-pf-blue transition-colors">
-                    {news.title}
-                  </h3>
-                  <p className="text-gray-600 text-sm line-clamp-3 mb-4">
-                    {news.summary}
-                  </p>
-                  <Link to="/noticias" className="text-pf-gold font-semibold text-sm hover:underline">Ler mais</Link>
-                </div>
-              </div>
-            ))}
-          </div>
+                ))}
+            </div>
+          )}
 
           <div className="mt-8 md:hidden text-center">
              <Link to="/noticias" className="inline-flex items-center text-pf-blue font-semibold hover:text-blue-700">

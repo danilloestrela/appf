@@ -1,7 +1,8 @@
+
 import React, { useState } from 'react';
 import { useAuth } from '../App';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
-import { Shield } from 'lucide-react';
+import { Shield, Database } from 'lucide-react';
 
 const Login: React.FC = () => {
   const [email, setEmail] = useState('');
@@ -21,10 +22,11 @@ const Login: React.FC = () => {
     setError('');
 
     try {
-      await login(email);
+      await login(email, password);
       navigate(from, { replace: true });
-    } catch (err) {
-      setError('Falha ao realizar login.');
+    } catch (err: any) {
+      console.error(err);
+      setError('Falha ao realizar login. Verifique suas credenciais.');
     } finally {
       setIsSubmitting(false);
     }
@@ -32,7 +34,7 @@ const Login: React.FC = () => {
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gray-100 py-12 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-md w-full space-y-8 bg-white p-8 rounded-2xl shadow-lg">
+      <div className="max-w-md w-full space-y-8 bg-white p-8 rounded-2xl shadow-lg relative">
         <div className="text-center">
            <div className="mx-auto h-16 w-16 bg-pf-dark rounded-full flex items-center justify-center">
               <Shield className="h-10 w-10 text-pf-gold" />
@@ -107,10 +109,13 @@ const Login: React.FC = () => {
             </button>
           </div>
         </form>
-        <div className="text-center mt-4">
-            <p className="text-sm text-gray-600">
+        <div className="text-center mt-4 border-t border-gray-100 pt-4">
+            <p className="text-sm text-gray-600 mb-2">
                 Ainda não é associado? <Link to="/cadastro" className="font-bold text-pf-gold hover:text-amber-600">Filie-se agora</Link>
             </p>
+            <Link to="/setup" className="text-xs text-gray-400 hover:text-gray-600 flex items-center justify-center mt-4">
+                <Database size={10} className="mr-1"/> Configurar Banco (Dev)
+            </Link>
         </div>
       </div>
     </div>

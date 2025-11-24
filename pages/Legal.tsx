@@ -1,14 +1,42 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { MOCK_PROCESSES } from '../services/mockData';
 import { Scale, FileSearch, Lock } from 'lucide-react';
 import { useAuth } from '../App';
 import { Link } from 'react-router-dom';
+import { supabase } from '../services/supabase';
+import { LegalProcess } from '../types';
 
 const Legal: React.FC = () => {
   const { isAuthenticated } = useAuth();
+  const [processes, setProcesses] = useState<LegalProcess[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+      const fetchProcesses = async () => {
+          setLoading(true);
+          const { data, error } = await supabase.from('legal_processes').select('*');
+          
+          if (data && data.length > 0) {
+              const mapped: LegalProcess[] = data.map((p: any) => ({
+                  id: p.id,
+                  number: p.number,
+                  title: p.title,
+                  description: p.description,
+                  status: p.status,
+                  lastUpdate: p.last_update,
+                  isPublic: p.is_public
+              }));
+              setProcesses(mapped);
+          } else {
+              setProcesses(MOCK_PROCESSES);
+          }
+          setLoading(false);
+      }
+      fetchProcesses();
+  }, []);
 
   // Filter processes based on visibility
-  const processes = MOCK_PROCESSES.filter(p => p.isPublic || isAuthenticated);
+  const visibleProcesses = processes.filter(p => p.isPublic || isAuthenticated);
 
   return (
     <div className="bg-white min-h-screen py-12">
@@ -38,8 +66,9 @@ const Legal: React.FC = () => {
             </div>
         )}
 
+        {loading ? <div className="text-center">Carregando processos...</div> : (
         <div className="space-y-6">
-          {processes.map((proc) => (
+          {visibleProcesses.map((proc) => (
             <div key={proc.id} className="border border-gray-200 rounded-lg p-6 hover:border-pf-blue transition-colors shadow-sm">
                 <div className="flex justify-between items-start mb-2">
                     <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800">
@@ -63,6 +92,7 @@ const Legal: React.FC = () => {
             </div>
           ))}
         </div>
+        )}
       </div>
     </div>
   );
